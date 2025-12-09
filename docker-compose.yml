@@ -1,0 +1,29 @@
+services:
+  nuxt:
+    build:
+      context: ./nuxt
+    container_name: nuxt
+    ports:
+      - "3000:3000"
+    environment:
+      - NUXT_PORT=3000
+      - OLLAMA_API_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    volumes:
+      - ./nuxt:/app
+    command: ["npm", "run", "dev"]
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./ollama/entrypoint.sh:/entrypoint.sh # moved here ✔
+    entrypoint: ["/entrypoint.sh"]
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
